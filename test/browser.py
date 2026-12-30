@@ -7,12 +7,13 @@ import tempfile
 import zipfile
 
 from playwright.sync_api import sync_playwright, expect
-from fixtures import DATA, START, contents, expected, fixture, history_entry
+from fixtures import DATA, START, contents, expected, fixture, history_entry, large_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--browser", choices=["msedge", "chromium", "firefox", "webkit"], default="chromium")
 parser.add_argument("--html", type=Path, default=ROOT/"dist/Rewindock.html")
+parser.add_argument("--large", action="store_true")
 args = parser.parse_args()
 
 
@@ -35,6 +36,10 @@ def load(history):
 
 def download_zip(want, private=False):
     page.click("#export")
+    if len(want) > 150:
+        expect(page.locator(".summaryList .line")).to_have_count(150)
+        page.click(".summaryList .textLink")
+        expect(page.locator(".summaryList .line")).to_have_count(min(300, len(want)))
     if private:
         expect(page.locator("#modalFoot .accent")).to_be_disabled()
         page.check("#modalBody input[type=checkbox]")
@@ -182,6 +187,37 @@ def partial(history):
     download_zip({"d019/Xy77.txt":b"remember me"},private=True)
 
 
+def large_tree(base):
+    history, project, root, latest, previous, different = large_fixture(base)
+    before = contents(history), contents(project)
+    page.set_default_timeout(90000)
+    expect.set_options(timeout=90000)
+    open_dir(history, "#open")
+    page.get_by_text(root, exact=True).click()
+    expect(page.locator("#exportCount")).to_have_text(str(len(latest)))
+    expect(page.locator(".file")).to_have_count(100)
+    page.click("#pageNext")
+    page.click("#pageNext")
+    page.fill("#query", "1202")
+    expect(page.locator(".file")).to_have_count(1)
+    download_zip(latest)
+    page.fill("#query", "")
+    search("LATE_MATCH_7216")
+    page.locator("#modalBody .chooseItem").click()
+    expect(page.locator(".codeRow.found")).to_contain_text("LATE_MATCH_7216")
+    expect(page.locator("#pageNext")).to_be_disabled()
+    expect(page.locator(".file")).to_have_count(3)
+    download_zip(previous)
+    page.click("#latest")
+    open_dir(project, "#compare")
+    expect(page.locator("#different")).to_be_enabled()
+    page.click("#different")
+    expect(page.locator("#exportCount")).to_have_text(str(len(different)))
+    download_zip(different)
+    assert before == (contents(history), contents(project))
+    print("Large browser passed | 13 pages | 1,203 paths | 802 differences | 3 extra ZIPs")
+
+
 with tempfile.TemporaryDirectory(prefix="rewindock-web-") as tmp, sync_playwright() as pw:
     history, project = fixture(Path(tmp))
     before = contents(history), contents(project)
@@ -201,5 +237,8 @@ with tempfile.TemporaryDirectory(prefix="rewindock-web-") as tmp, sync_playwrigh
         partial(history)
         assert not errors and not external, (errors,external)
         print("Passed | 28 layouts | 17 ZIPs | exact file bytes | zero HTTP(S) requests")
+        if args.large:
+            large_tree(Path(tmp)/"large")
+            assert not errors and not external, (errors,external)
     finally:
         browser.close()

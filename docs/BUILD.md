@@ -11,7 +11,6 @@ Use a clean checkout and Node.js 22 or later. The reference build used Node 24.2
 ```sh
 git clone https://github.com/day7post/rewindock.git
 cd rewindock
-git switch --detach v1.0.0
 npm ci --ignore-scripts
 npm run verify
 npm ls --omit=dev --depth=0
@@ -19,6 +18,8 @@ node scripts/footprint.mjs
 ```
 
 `npm run verify` runs the Node property tests, builds the three distribution targets and checks the benchmark against two independent reference queries. Run the steps separately with `npm test`, `npm run build` and `npm run bench`. The last command prints JSON. For JSON without npm’s script banner, use `node scripts/bench.mjs`.
+
+For the exact original 1.0.0 checkout, use `git switch --detach v1.0.0` before installing dependencies and use Node 24.22.1 for its tests. The test reader at that tag imported `zlib.crc32`, which is unavailable on Node 22.0.0. The current test reader gets the independent checksum from the gzip trailer on both versions. The shipped CLI runs on Node 22.0.0.
 
 | Output | Use |
 | --- | --- |
@@ -77,6 +78,15 @@ python test/browser.py --browser webkit
 ```
 
 To use an installed Microsoft Edge, run `python test/browser.py --browser msedge`. Add `--html path/to/Rewindock.html` to test a specific download. The browser test validates both language controls, light and dark layouts, the save picker, sensitive file confirmation, changed and missing files, content search, broken indexes and recovered ZIP bytes.
+
+## Check a large folder
+
+Both distribution tests accept `--large`. Each generates 1,203 paths and 3,609 saves with nested Unicode names, binary data, empty files and an independent comparison directory. The browser test filters to one result, checks that hidden selections survived, jumps to a matching save on page 13, then exports only the 802 changed or missing paths. Both tests check three additional ZIPs and verify that input bytes stayed unchanged.
+
+```sh
+python test/cli.py --large
+python test/browser.py --browser msedge --large
+```
 
 ## Real editor integration
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { inflateRawSync, crc32 } from 'node:zlib'
+import { gzipSync } from 'node:zlib'
 import { LIMIT } from '../src/history.js'
 import { archive, validate } from '../src/archive.js'
 import { makeItem, random } from './generate.js'
@@ -23,9 +23,16 @@ function inspect(data) {
     assert.equal(buf.toString('utf8', offset + 30, offset + 30 + u16(offset + 26)), name)
     assert.equal(u16(offset + 6), u16(p + 8))
     const start = offset + 30 + u16(offset + 26) + u16(offset + 28)
-    const deflated = buf.subarray(start, start + u32(p + 20))
-    const body = u16(p + 10) === 0 ? deflated : inflateRawSync(deflated)
-    assert.equal(crc32(body), u32(p + 16))
+    assert.equal(u16(p + 10), 0)
+    assert.equal(u16(offset + 8), 0)
+    const body = buf.subarray(start, start + u32(p + 20))
+    // The gzip trailer exposes zlib's CRC32 even on Node 22.0.0, where
+    // the standalone zlib.crc32 export is unavailable.
+    const gzip = gzipSync(body, { level: 0 })
+    assert.equal(gzip.readUInt32LE(gzip.length - 8), u32(p + 16))
+    assert.equal(u32(offset + 14), u32(p + 16))
+    assert.equal(u32(offset + 18), body.length)
+    assert.equal(u32(offset + 22), body.length)
     assert.equal(body.length, u32(p + 24))
     out.push([name, new Uint8Array(body)])
     p += 46 + len + u16(p + 30) + u16(p + 32)
@@ -48,6 +55,15 @@ test('round-trip arbitrary payloads, empty files, Unicode paths and dates, inclu
     assert.deepEqual(inspect(first), expected)
     assert.deepEqual(first, await archive(items))
     assert.deepEqual(calls, items.map((_,i) => [i+1,items.length]))
+  }
+})
+
+test('both ZIP headers agree with zlib across empty, byte and multi-block payloads', async () => {
+  const rand = random(2200)
+  for (const size of [0, 1, 2, 255, 256, 257, 16383, 16384, 16385, 65534, 65535, 65536, 65537, 131073]) {
+    const data = Uint8Array.from({ length: size }, () => rand(256))
+    const zip = await archive([makeItem('check.bin', data)])
+    assert.deepEqual(inspect(zip), [['check.bin', data]])
   }
 })
 

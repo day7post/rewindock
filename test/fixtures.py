@@ -55,3 +55,28 @@ def expected(cutoff=None, private=False):
 
 def contents(root: Path):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def large_fixture(base: Path):
+    """Thirteen pages of paths. Only the last path ever contains the search term."""
+    history, project = base/"History", base/"Paper and Ink"
+    original = "D:/实验区/Paper and Ink/"
+    latest, previous, different = {}, {}, {}
+    for i in range(1203):
+        name = f"packages/组 {i//100:02d}/测试-{i:04d} #β.txt"
+        saves = [f"模块 {i} / v{j+1} 🧭\r\nline {i*j}".encode() for j in range(3)]
+        if i % 37 == 0:
+            saves = [bytes(range(256)) + data for data in saves[:2]] + [b""]
+        if i == 1202:
+            saves[1] += b"\nLATE_MATCH_7216"
+        history_entry(history, f"{65536+i:x}", name,
+                      [(START+j*10000+i, data) for j, data in enumerate(saves)],
+                      root="file:///" + quote(original, safe="/"))
+        previous[name], latest[name] = saves[1:]
+        if i % 3 != 1:
+            different[name] = saves[-1]
+        if i % 3:
+            target = project/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(saves[-1] if i % 3 == 1 else b"checked out")
+    return history, project, original, latest, previous, different

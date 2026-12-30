@@ -1,16 +1,20 @@
 """Distribution contract via a separate runtime and ZIP decoder. No pip packages."""
+import argparse
 import datetime
 import json
 import random
 import subprocess
-import sys
 import tempfile
 import zipfile
 from pathlib import Path
-from fixtures import START, DATA, CURRENT, contents, expected, fixture, history_entry
+from fixtures import START, DATA, CURRENT, contents, expected, fixture, history_entry, large_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "dist/rewindock.mjs"
+parser = argparse.ArgumentParser()
+parser.add_argument("cli", nargs="?", type=Path, default=ROOT/"dist/rewindock.mjs")
+parser.add_argument("--large", action="store_true")
+options = parser.parse_args()
+CLI = options.cli.resolve()
 
 
 def run(*args, exit_code=0):
@@ -89,3 +93,17 @@ with tempfile.TemporaryDirectory(prefix="rewindock-cli-") as tmp:
     verify(base/"orphan.zip", {"aa01/oK73.md": b"orphan", "aa05/A000": b"bad"})
     assert current == contents(project)
     print(f"CLI passed | {len(moments)} cutoff checks | independent ZIP verification | no writes to inputs")
+    if options.large:
+        history, project, original, latest, previous, different = large_fixture(base/"large")
+        before = contents(history), contents(project)
+        cutoff = datetime.datetime.fromtimestamp((START+11202)/1000, datetime.timezone.utc).isoformat(timespec="milliseconds")
+        for name, want, extra in [
+            ("all", latest, []), ("earlier", previous, ["--at", cutoff]),
+            ("delta", different, ["--compare", project, "--only", "different"])
+        ]:
+            dest = base/("large-" + name + ".zip")
+            result = run("--root", original, "--out", dest, *extra)
+            assert result["written"] and not result["warnings"] and len(result["files"]) == len(want)
+            verify(dest, want)
+        assert before == (contents(history), contents(project))
+        print("Large CLI passed | 1,203 paths | 3,609 saves | 802 differences | 3 ZIPs")
