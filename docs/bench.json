@@ -1,0 +1,28 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 8945HX with Radeon Graphics",
+  "node": "v24.22.1",
+  "files": 4096,
+  "saves": 50,
+  "steps": 384,
+  "repeats": 7,
+  "seed": 6224,
+  "buildMs": 94.9582,
+  "results": {
+    "scrub": {
+      "scanMs": 360.7132999999999,
+      "binaryMs": 68.67129999999997,
+      "moveMs": 0.01123185476324158,
+      "speedup": 32115.20337500303,
+      "vsBinary": 6113.976849552943
+    },
+    "random": {
+      "scanMs": 293.32840000000033,
+      "binaryMs": 91.67879999999968,
+      "moveMs": 0.2902193236714962,
+      "speedup": 1010.7128508507701,
+      "vsBinary": 315.8948854273134
+    }
+  }
+}
