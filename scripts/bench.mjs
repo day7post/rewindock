@@ -4,6 +4,7 @@ import { performance } from 'node:perf_hooks'
 import assert from 'node:assert/strict'
 import { arch, cpus, platform } from 'node:os'
 import { Timeline, state, upperBound } from '../src/timeline.js'
+import { scope } from '../src/history.js'
 import { random } from '../test/generate.js'
 
 const seed = 6224, rand = random(seed)
@@ -34,7 +35,7 @@ function scan(tl, at) {
 const start = performance.now()
 const timeline = new Timeline(catalog, dir)
 const buildMs = performance.now() - start
-const base = new Timeline(catalog, dir)
+const base = { times: timeline.times, rows: scope(catalog, dir) }
 const max = files * saves - 1
 const sequences = {
   scrub: Array.from({ length: steps }, (_, i) => (max >> 1) + (i < steps/2 ? i : steps-i)),

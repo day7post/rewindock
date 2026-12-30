@@ -174,7 +174,7 @@ export function fragmentCatalog({ fragments, issues }) {
 export function scope(catalog, dir) {
   if (!dir.endsWith('/') || !catalog.folders.some(f => f.dir === dir)) throw Error('root')
   const rows = catalog.tracks.filter(f => f.path.startsWith(dir)).map(f => ({
-    name: f.path.slice(dir.length), entries: f.entries, sensitive: !!catalog.unlinked || sensitive(f.path), index: -1
+    name: f.path.slice(dir.length), entries: f.entries, sensitive: !!catalog.unlinked || sensitive(f.path)
   }))
   const bad = conflicts(rows.map(r => r.name))
   for (const row of rows) row.conflict = bad.has(row.name)

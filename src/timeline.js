@@ -20,16 +20,64 @@ export function state(row, index = row.index) {
   return 'ready'
 }
 
+// The shared dense vector stores the number of included saves for each path.
+// A zero is "no version yet". Keeping it dense lets a jump copy one checkpoint.
+class Row {
+  constructor(row, counts, id) {
+    this.name = row.name
+    this.entries = row.entries
+    this.sensitive = row.sensitive
+    this.conflict = row.conflict
+    this.counts = counts
+    this.id = id
+  }
+  get index() { return this.counts[this.id] - 1 }
+}
+
 export class Timeline {
   constructor(catalog, dir) {
     this.dir = dir
-    this.rows = scope(catalog, dir)
+    const paths = scope(catalog, dir)
+    this.active = new Uint32Array(paths.length)
+    this.rows = paths.map((row,i) => new Row(row, this.active, i))
     const counts = new Map()
     for (const row of this.rows) {
       for (const { at } of row.entries) counts.set(at, 1 + (counts.get(at) || 0))
     }
     this.times = Array.from(counts.keys()).sort((a, b) => a - b)
     this.weights = this.times.map(t => counts.get(t))
+    const n = this.times.length
+    this.ends = new Uint32Array(n)
+    this.available = new Uint32Array(n)
+    this.totals = new Float64Array(n)
+    let length = 0
+    for (let i = 0; i < n; i++) {
+      counts.set(this.times[i], length)
+      this.ends[i] = length += this.weights[i]
+    }
+    this.events = new Uint32Array(length)
+    for (const row of this.rows) for (const { at } of row.entries) {
+      const position = counts.get(at)
+      this.events[position] = row.id
+      counts.set(at, position + 1)
+    }
+    // At most 8 MiB of optional checkpoints regardless of the input dimensions.
+    const capacity = Math.floor((8 * 1024 ** 2) / this.active.byteLength)
+    this.stride = Math.max(256, Math.ceil(length / Math.max(1, capacity)))
+    this.checkpoints = []
+    let ready = 0, size = 0
+    this.position = 0
+    for (let i = 0; i < n; i++) {
+      while (this.position < this.ends[i]) {
+        const id = this.events[this.position++], row = this.rows[id]
+        if (state(row) === 'ready') { ready--; size -= row.entries[row.index].file.size }
+        this.active[id]++
+        if (state(row) === 'ready') { ready++; size += row.entries[row.index].file.size }
+        if (capacity && this.position % this.stride === 0) this.checkpoints.push(this.active.slice())
+      }
+      this.available[i] = ready
+      this.totals[i] = size
+    }
     this.move(this.times.at(-1))
   }
 
@@ -38,15 +86,17 @@ export class Timeline {
     if (!validTime(at)) throw Error('time')
     this.at = at
     this.cursor = upperBound(this.times, at) - 1
-    this.ready = 0
-    this.size = 0
-    for (const row of this.rows) {
-      row.index = row.entries.findLastIndex(r => r.at <= at)
-      if (state(row) === 'ready') {
-        this.ready++
-        this.size += row.entries[row.index].file.size
-      }
+    this.ready = this.available[this.cursor] ?? 0
+    this.size = this.totals[this.cursor] ?? 0
+    const target = this.ends[this.cursor] ?? 0
+    if (Math.abs(target - this.position) > this.stride) {
+      const block = Math.floor(target / this.stride)
+      if (block) this.active.set(this.checkpoints[block - 1])
+      else this.active.fill(0)
+      this.position = block * this.stride
     }
+    while (this.position < target) this.active[this.events[this.position++]]++
+    while (this.position > target) this.active[this.events[--this.position]]--
   }
 }
 
