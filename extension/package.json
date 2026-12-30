@@ -1,0 +1,48 @@
+{
+  "name": "rewindock",
+  "displayName": "Rewindock · Local History Recovery",
+  "description": "Rebuild a folder from VS Code Local History at a chosen time. Preview changes and export a new ZIP offline.",
+  "version": "1.0.0",
+  "publisher": "day7post",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/day7post/rewindock"
+  },
+  "categories": [
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./main.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "rewindock.recover",
+        "title": "%title%",
+        "category": "Rewindock"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "rewindock.recover",
+          "when": "explorerResourceIsFolder && resourceScheme == file",
+          "group": "7_modification@70"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,150 @@
+dialog { inset: 0; margin: auto; padding: 24px; border: 1px solid #e4ebf5; color: var(--ink); background: white; border-radius: 17px; box-shadow: 0 22px 70px #0b204532; width: min(540px, 94vw); max-height: 92dvh; overflow: auto }
+dialog::backdrop { background: #0a1e4161; backdrop-filter: blur(3px) }
+.dialogHead { margin-bottom: 16px }
+h2 { font-size: 21px; font-weight: 680; letter-spacing: -.45px }
+#modalBody { display: grid; gap: 13px; word-break: break-word; color: var(--soft); line-height: 1.65 }
+#modalBody strong { color: var(--ink); font-weight: 615 }
+#modalBody .notice { margin-bottom: 0 }
+#modalBody > input { padding: 9px 11px; border: 1px solid #b9cae0; border-radius: 8px; color: var(--ink); width:100%; background: #fff }
+#modalBody .check { display: flex; align-items: flex-start; gap: 8px; color: var(--ink) }
+.check input { margin-top: 4px }
+#modalBody code { font: 13px/1.5 var(--mono); color: var(--ink); user-select: all; overflow-wrap: anywhere; min-width: 0 }
+#modalBody progress { width: 100%; accent-color: var(--blue) }
+#modalBody .paths, .notes { padding: 14px; background: #f3f6fb; border-radius: 10px; display: grid; gap: 10px }
+.paths .os { display: inline-block; color: var(--soft); font-size: 12px }
+.paths .line { gap: 7px }
+#modalFoot { justify-content: flex-end; margin-top: 20px; gap: 9px; flex-wrap: wrap }
+#modalFoot:empty { display: none }
+#modalFoot > .plain { margin-right: auto; color: var(--blue); padding: 6px 0 }
+.chooseList { overflow: auto; max-height: min(380px, 43dvh); border-radius: 9px; border: 1px solid var(--hair) }
+.chooseItem { min-height: 53px; height: auto; width: 100%; justify-content: flex-start; white-space: normal; font-weight: 510; text-align: left; gap: 10px; border: 0; border-radius: 0; padding: 10px 12px; box-shadow: none; line-height: 1.5 }
+.chooseItem + .chooseItem { border-top: 1px solid var(--hair) }
+.chooseItem .icon { color: var(--blue) }
+.chooseItem .pathLabel { overflow-wrap: anywhere; white-space: normal; color: var(--ink) }
+.chooseItem .tag { flex-shrink: 0 }
+.chooseItem:focus-visible, .chooseItem.chosen { outline-offset: -3px; background: var(--sky) }
+.summaryList { display: grid; max-height: 32dvh; overflow:auto; border: 1px solid var(--hair); border-radius: 10px; padding: 10px 13px; font-size: 13px; color: var(--ink); gap: 5px }
+.summaryList small { color: var(--soft); flex: none; font-size: 12px }
+#toast { position: fixed; z-index: 3; bottom: 24px; left: 50%; transform: translateX(-50%); max-width: 90vw; width: max-content; padding: 11px 20px; background: #122540; color: #fff; border-radius: 10px; box-shadow: 0 5px 20px #17284426 }
+#drop { pointer-events: none; position: fixed; inset: 10px; background: #f5f9ffed; border: 3px dashed var(--blue); color: var(--blue); border-radius: 18px; display: grid; justify-items: center; align-content: center; gap: 14px; font-size: 22px }
+#drop svg { width: 56px; height: 56px }
+@media (min-width: 1600px) { .frame { width: min(1496px, 88vw) } .work { grid-template-columns: 405px minmax(0,1fr) } }
+@media (max-width: 1160px) {
+  .frame { width: calc(100vw - 52px) }
+  .work { grid-template-columns: 325px minmax(0,1fr) }
+  .tablist { gap: 16px }
+  .views { padding-inline: 16px 12px }
+  .editorTitle, .filterRow { padding-inline: 15px }
+  .tag { font-size: 11px }
+}
+@media (max-width: 960px) {
+  .frame { width: calc(100vw - 32px) }
+  .top > .line { height: 62px; gap: 12px }
+  .projectBar { margin: 19px 0 15px }
+  #chooseRoot { font-size: 23px }
+  .work { grid-template-columns: 291px minmax(0,1fr); height: clamp(460px, calc(100dvh - 389px), 900px) }
+  .timeline { margin-bottom: 13px; padding: 12px 16px 10px }
+  #wave { height: 95px }
+  .filterRow { gap: 7px; padding: 0 10px }
+  .listTools { gap: 9px; padding: 0 13px }
+  .file { gap: 8px; padding: 0 6px }
+  .fileButton { gap: 7px; font-size: 13px }
+  .tablist { gap: 10px }
+  .tablist button { font-size: 12px }
+  #stat { margin-right: 0 }
+  #code { font-size: 12.5px }
+  .nums { font-size: 11px; padding: 0 6px 0 2px; line-height: 2.045 }
+  .nums span + span { margin-left: 5px }
+  .sign { width: 22px }
+  .privacy { padding-left: 13px }
+  .projectActions { gap: 7px }
+  button { padding-inline: 12px }
+  .tools { gap: 8px }
+  .editorTitle { gap: 7px }
+  .fileTitle { font-size: 14px }
+  .revisions { padding: 5px 0; gap: 4px }
+  .revisions .icon:first-child { display: none }
+  #detail { padding-inline: 12px }
+}
+@media (max-width: 795px) {
+  .work { display: block; height: auto }
+  .files { height: auto; max-height: 375px; border: 0; border-bottom: 1px solid var(--hair) }
+  #fileList { min-height: 100px; flex: auto }
+  .editor { height: clamp(390px,70dvh,670px) }
+  .filterRow,.editorTitle { height: 52px }
+  .filterRow { padding: 0 14px }
+  .file { height: 42px; padding: 0 9px; gap: 12px }
+  .listTools { height: 38px; padding: 0 16px; gap: 12px }
+  .privacy { display: none }
+  .tabs { gap: 15px }
+  .editorTitle, .views { padding: 0 15px }
+  .tablist { gap: 17px }
+  .rowName { font-size: 14px }
+  .meta { font-size: 12px }
+  .available { display: none }
+  .projectBar { gap: 10px }
+  #chooseRoot { font-size: 22px }
+  #chooseRoot .icon:first-child { width: 23px; height: 23px; margin: 0 }
+  .project .line { gap: 7px }
+  #fileList .empty { padding-block: 10px }
+}
+@media (max-width: 650px) {
+  .frame { width: calc(100vw - 24px) }
+  .top > .line { gap: 6px; height: 57px }
+  .brand { font-size: 20px; gap: 5px }
+  .brand svg { width: 31px; height: 31px }
+  .tools { gap: 3px }
+  #help span { display: none }
+  .tools .plain { padding: 0 5px }
+  #open { padding-inline: 10px; font-size: 13px; height: 33px; gap: 6px }
+  .projectBar { display: block; margin: 17px 2px 13px }
+  .projectActions { margin-top: 13px; gap: 9px }
+  .projectActions button { flex: 1; height: 36px; font-size: 13px }
+  .timeline { padding: 10px 12px 8px }
+  .timelineHeader { gap: 1px }
+  .timeInfo { gap: 0 }
+  #timelineTitle { display: none }
+  #instant { font-size: 14px; gap: 5px; padding: 0 2px }
+  #instant .icon { width: 15px; height: 15px }
+  .timelineHeader > .push { gap: 5px }
+  #latest { font-size: 12px; padding: 0 8px }
+  #wave { height: 83px }
+  .panel { border-radius: 12px }
+  .files { max-height: 310px }
+  .editor { height: 66dvh }
+  .editorTitle .fileTitle { gap: 7px }
+  .fileTitle strong { font-size: 13px }
+  .tablist { gap: 12px }
+  .views { padding: 0 8px 0 13px }
+  #stat { display:none }
+  .foot { align-items:flex-start; padding-inline:5px }
+  .foot > span { white-space: normal }
+  #clear { padding: 2px 0 }
+  dialog { padding: 18px 16px }
+  h2 { font-size: 19px }
+  .summaryList .line { align-items: flex-start }
+  .revisions { font-size: 12px }
+  #detail { font-size: 11px; min-height: 36px }
+}
+@media (max-width: 410px) {
+  .brand { font-size: 18px; letter-spacing: -.7px }
+  #open .icon, #instant .icon { display: none }
+  #open { font-size: 12px; padding-inline: 8px }
+  .tablist { gap: 9px }
+  #instant { font-size: 13px }
+  .timelineHeader .square { width: 28px }
+  #modalFoot button { font-size: 13px }
+  .projectActions button { padding-inline: 6px }
+}
+@media (max-width: 354px) {
+  .brand svg { width: 25px; height: 25px }
+  .brand { font-size: 16px; gap: 3px }
+  .tools .plain { padding: 0 3px }
+  #lang { min-width: 26px }
+  #latest { padding: 0 5px }
+  .tablist button { font-size: 11px }
+  .codeTools { gap: 0 }
+  .revisions { font-size: 11px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+@media (forced-colors: active) { .active, [aria-pressed=true] { outline:1px solid SelectedItem } }

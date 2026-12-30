@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Rewindock</title>
+<link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
+<style>@@STYLE@@</style>
+</head>
+<body>
+@@SYMBOLS@@
+<header class="top"><div class="frame line">
+  <button id="home" class="brand plain" type="button">@@LOGO@@<span>Rewindock</span></button>
+  <span class="privacy"><i data-icon="shield"></i><span data-t="privacy"></span></span>
+  <div class="push line tools">
+    <button class="plain" id="help"><i data-icon="question"></i><span data-t="help"></span></button>
+    <button class="plain" id="lang" data-tip="language"></button>
+    <button class="primary" id="open"><i data-icon="folderOpen"></i><span data-t="open"></span></button>
+  </div>
+</div></header>
+
+<main class="frame">
+  <div id="welcome" hidden>
+    <div class="heroIcon">@@LOGO@@</div><h1 data-t="welcome"></h1>
+    <p data-t="welcomeHint"></p>
+    <button class="primary" id="start"><i data-icon="folderOpen"></i><span data-t="open"></span></button>
+    <button id="showDemo" data-t="demoOpen"></button>
+  </div>
+  <div id="desk" hidden>
+    <div class="line projectBar">
+      <div class="project">
+        <div class="line">
+          <button id="chooseRoot" class="plain" data-tip="switch"><i data-icon="folder"></i><span id="projectName"></span><i data-icon="chevron"></i></button>
+          <span class="demo" id="demoMark" data-t="demo"></span>
+          <button class="warning quiet small" id="warnings" hidden><i data-icon="alert"></i><span id="warningCount"></span></button>
+        </div>
+        <div class="meta" id="summary"></div>
+      </div>
+      <div class="line projectActions">
+        <button id="compare"><i data-icon="compare"></i><span data-t="compare"></span></button>
+        <button id="export" class="accent"><i data-icon="download"></i><span data-t="export"></span><strong id="exportCount"></strong></button>
+      </div>
+    </div>
+    <div class="notice" id="unlinked" hidden data-t="unlinkedNote"></div>
+    <section class="timeline panel" aria-labelledby="timelineTitle">
+      <div class="line timelineHeader">
+        <div class="line timeInfo">
+          <span id="timelineTitle" data-t="point"></span>
+          <button class="plain" id="instant" data-tip="pointHint"><span id="date"></span><b id="clock"></b><i data-icon="calendar"></i></button>
+        </div>
+        <div class="push line">
+          <span class="available" id="coverage"></span>
+          <div class="line step">
+            <button class="square" id="previous" data-tip="prev"><i data-icon="left"></i></button>
+            <button class="square" id="next" data-tip="next"><i data-icon="right"></i></button>
+          </div>
+          <button class="compact" id="latest" data-t="latest"></button>
+        </div>
+      </div>
+      <div id="wave">
+        <canvas id="chart" aria-hidden="true"></canvas>
+        <input type="range" id="scrub" min="0" max="1000000" step="1" data-tip="scrub">
+      </div>
+    </section>
+    <section class="work panel">
+      <aside class="files">
+        <div class="line filterRow">
+          <label class="search"><i data-icon="search"></i><input id="query" type="search" spellcheck="false" autocomplete="off" data-placeholder="find"></label>
+          <label class="filter"><i data-icon="filter"></i><select id="filter" data-tip="filter"></select></label>
+        </div>
+        <div class="line listTools">
+          <input type="checkbox" id="all" data-tip="selectVisible">
+          <label for="all" id="selectCount"></label>
+          <button class="plain push textLink" id="different" data-t="selectDifferent"></button>
+        </div>
+        <div id="fileList"></div>
+        <div id="pages" class="line" hidden><button id="pagePrev" class="square" data-tip="prevPage"><i data-icon="left"></i></button>
+          <span id="pageCount"></span>
+          <button id="pageNext" class="square" data-tip="nextPage"><i data-icon="right"></i></button>
+        </div>
+      </aside>
+      <article class="editor" id="editor" aria-label="Preview">
+        <div id="noFile" class="empty" hidden></div>
+        <div id="focusView">
+          <div class="line editorTitle">
+            <div class="line fileTitle"><span id="docIcon"></span><strong id="fileTitle"></strong></div>
+            <label class="line revisions push"><i data-icon="history"></i><span id="revisionLabel"></span><i data-icon="chevron"></i><select id="revision" data-tip="revision"></select></label>
+          </div>
+          <div class="line views">
+            <div class="line tablist" role="group">
+              <button class="plain" id="vsNow" data-t="vsNow"></button>
+              <button class="plain" id="vsPrev" data-t="vsPrev"></button>
+              <button class="plain" id="source" data-t="source"></button>
+            </div>
+            <div class="push line codeTools">
+              <span id="stat" class="line"></span>
+              <button class="square plain" id="wrap" data-tip="wrap"><i data-icon="wrap"></i></button>
+              <button class="square plain" id="copy" data-tip="copy"><i data-icon="copy"></i></button>
+            </div>
+          </div>
+          <div id="code" tabindex="0"></div>
+          <div id="detail" class="line"></div>
+        </div>
+      </article>
+    </section>
+    <div class="line foot">
+      <span id="context"></span>
+      <button id="clear" class="plain push"><i data-icon="close"></i><span data-t="clear"></span></button>
+    </div>
+  </div>
+</main>
+<input type="file" id="historyInput" webkitdirectory multiple hidden>
+<input type="file" id="workspaceInput" webkitdirectory multiple hidden>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="dialogHead line"><h2 id="modalTitle"></h2><button id="dismiss" class="square plain push" data-tip="dismiss"><i data-icon="close"></i></button></div>
+  <div id="modalBody"></div><div id="modalFoot" class="line"></div>
+</dialog>
+<div id="drop" hidden><i data-icon="folderOpen"></i><b data-t="drop"></b></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>Enable JavaScript to open Rewindock. 请启用 JavaScript 后打开回档。</noscript>
+<script>@@SCRIPT@@</script>
+</body></html>
