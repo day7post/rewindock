@@ -1,4 +1,3 @@
-import { diffArrays } from 'diff'
 import { LIMIT } from './history.js'
 
 export function preview(data) {
@@ -12,8 +11,45 @@ export function preview(data) {
   return { lines }
 }
 
-export function diff(before, after) {
-  const changes = diffArrays(before, after, { maxEditLength: 800 })
-  if (!changes) return [[-1, before], [1, after]]
-  return changes.map(change => [change.added ? 1 : change.removed ? -1 : 0, change.value])
+// Bounded Myers diff. At edit distance d, slot j is the farthest x reached
+// on diagonal 2*j-d. Within the budget the first complete path is shortest.
+function insert(prev, j) {
+  return j === 0 || (j < prev.length && prev[j-1] < prev[j])
+}
+
+export function diff(a, b) {
+  const trace = []
+  for (let d = 0; d <= Math.min(800, a.length + b.length); d++) {
+    const prev = trace.at(-1), next = new Int32Array(d + 1)
+    for (let j = 0; j <= d; j++) {
+      let x = !d ? 0 : insert(prev,j) ? prev[j] : prev[j-1] + 1
+      let y = x + d - 2*j
+      while (x < a.length && y < b.length && a[x] === b[y]) { x++; y++ }
+      next[j] = x
+      if (x === a.length && y === b.length) return backtrack(a,b,trace)
+    }
+    trace.push(next)
+  }
+  // Large rewrites: show a whole-file replacement without dropping a line.
+  return [[-1,a],[1,b]]
+}
+
+function backtrack(a,b,trace) {
+  let x = a.length, y = b.length
+  const ops = []
+  function emit(sign, line) {
+    if (ops.at(-1)?.[0] !== sign) ops.push([sign,[]])
+    ops.at(-1)[1].push(line)
+  }
+  for (let d = trace.length; d; d--) {
+    const prev = trace[d-1], j = (x-y+d)/2
+    const down = insert(prev,j)
+    const from = prev[down ? j : j-1]
+    while (x > from + (down ? 0 : 1)) { emit(0, a[--x]); y-- }
+    if (down) emit(1, b[--y])
+    else emit(-1, a[--x])
+  }
+  while (x) emit(0,a[--x])
+  for (const [, lines] of ops) lines.reverse()
+  return ops.reverse()
 }

@@ -27,6 +27,7 @@
     }
   },
   "main": "./main.cjs",
+  "files": ["main.cjs", "app.html", "package.nls*.json", "README.md", "LICENSE"],
   "contributes": {
     "commands": [
       {

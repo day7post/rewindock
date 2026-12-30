@@ -28,9 +28,7 @@ const logo = (await read('web/mark.svg')).trim()
 const parts = { SCRIPT:script, STYLE:style, LOGO:logo, ICON:Buffer.from(logo).toString('base64'), SYMBOLS:symbols, CSP:csp }
 const html = (await read('web/shell.html')).replace(/<i data-icon="(\w+)"><\/i>/g, (_,name) => icon(name))
   .replace(/@@(\w+)@@/g,(_,key) => parts[key])
-const cli = await bundle('src/cli.js','node','esm', { banner: {
-  js: 'import {createRequire} from "node:module";const require = createRequire(import.meta.url);'
-} })
+const cli = await bundle('src/cli.js','node','esm')
 const extension = await bundle('src/extension.js','node','cjs',{ external:['vscode'] })
 for (const name of ['package.json','package.nls.json','package.nls.zh-cn.json','README.md']) {
   await copyFile('extension/'+name,'dist/extension/'+name)
