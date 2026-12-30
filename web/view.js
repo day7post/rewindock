@@ -40,17 +40,16 @@ export function human(n) {
   while (n >= 1024 && i < 3) { n /= 1024; i++ }
   return (i && n < 100 ? n.toFixed(1) : Math.round(n)) + ' ' + u[i]
 }
-export function dateLabel(at) {
-  return new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(at)
-}
+const dates = ['en-US','zh-CN'].map(lang => new Intl.DateTimeFormat(lang,{ year:'numeric', month:'short', day:'numeric' }))
+export function dateLabel(at) { return dates[Number(zh)].format(at) }
 export function stampShort(time, at) {
   return (day(time) === day(at) ? '' : day(time, false) + ' ') + hms(time)
 }
+const spec = new Map([['ts','TS'],['js','JS'],['css','#'],['json','{}'],['env','✳'],['html','<>'],['md','M↓']])
 export function fileIcon(name) {
   let ext = name.split('.').at(-1).toLowerCase()
   if (ext === 'tsx' || ext === 'jsx') ext = ext.slice(0,2)
   if (name.includes('.env')) ext = 'env'
-  const spec = new Map([['ts','TS'],['js','JS'],['css','#'],['json','{}'],['env','✳'],['html','<>'],['md','M↓']])
   return spec.has(ext) ? node('span','fileIcon ' + ext,spec.get(ext)) : icon('file')
 }
 let timer

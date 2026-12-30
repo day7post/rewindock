@@ -32,10 +32,28 @@ function scan(tl, at) {
   }
 }
 
+// A second comparator gets a binary search per file, with timestamps already
+// in plain arrays. This separates the value of a global event index from
+// merely replacing the original per-file reverse scan with binary search.
+function perFile(tl, at) {
+  tl.cursor = upperBound(tl.times, at) - 1
+  tl.ready = 0
+  tl.size = 0
+  for (const row of tl.rows) {
+    row.index = upperBound(row.stamps, at) - 1
+    if (state(row) === 'ready') {
+      tl.ready++
+      tl.size += row.entries[row.index].file.size
+    }
+  }
+}
+
 const start = performance.now()
 const timeline = new Timeline(catalog, dir)
 const buildMs = performance.now() - start
 const base = { times: timeline.times, rows: scope(catalog, dir) }
+const binary = { times: timeline.times, rows: scope(catalog, dir) }
+for (const row of binary.rows) row.stamps = row.entries.map(e => e.at)
 const max = files * saves - 1
 const sequences = {
   scrub: Array.from({ length: steps }, (_, i) => (max >> 1) + (i < steps/2 ? i : steps-i)),
@@ -43,34 +61,48 @@ const sequences = {
 }
 function measure(tl, move, sequence) {
   move(tl, sequence[0] - 1)
-  let result = 0
+  let result = 0, ms = 0, batches = 0
   const start = performance.now()
-  for (const at of sequence) {
-    move(tl, at)
-    result += tl.ready + tl.size + tl.cursor
-  }
-  return { ms: performance.now() - start, result }
+  // Amortize timer resolution on the indexed path. Both paths use exactly
+  // the same sequence. Normalize to milliseconds per batch of 384 seeks.
+  do {
+    result = 0
+    for (const at of sequence) {
+      move(tl, at)
+      result += tl.ready + tl.size + tl.cursor
+    }
+    batches++
+    ms = performance.now() - start
+  } while (ms < 60)
+  return { ms: ms / batches, result }
 }
 const run = (tl, at) => tl.move(at)
 const median = list => list.sort((a,b) => a - b)[Math.floor(list.length / 2)]
 const results = {}
 for (const [load, seq] of Object.entries(sequences)) {
-  const old = [], optimized = []
+  const old = [], indexed = [], optimized = []
   for (const at of seq) {
     scan(base, at)
+    perFile(binary, at)
     run(timeline, at)
     assert.equal(timeline.ready, base.ready)
     assert.equal(timeline.size, base.size)
     assert.equal(timeline.cursor, base.cursor)
-    for (let i = 0; i < files; i++) assert.equal(timeline.rows[i].index, base.rows[i].index)
+    for (let i = 0; i < files; i++) {
+      assert.equal(timeline.rows[i].index, base.rows[i].index)
+      assert.equal(binary.rows[i].index, base.rows[i].index)
+    }
   }
   for (let trial = -1; trial < repeats; trial++) {
     const a = () => measure(base, scan, seq), b = () => measure(timeline, run, seq)
     const [x,y] = trial % 2 ? [a(), b()] : [b(), a()].reverse()
+    const z = measure(binary,perFile,seq)
     assert.equal(x.result, y.result)
-    if (trial >= 0) { old.push(x.ms); optimized.push(y.ms) }
+    assert.equal(z.result, y.result)
+    if (trial >= 0) { old.push(x.ms); optimized.push(y.ms); indexed.push(z.ms) }
   }
-  results[load] = { scanMs: median(old), moveMs: median(optimized), speedup: median(old) / median(optimized) }
+  results[load] = { scanMs: median(old), binaryMs: median(indexed), moveMs: median(optimized),
+    speedup: median(old) / median(optimized), vsBinary: median(indexed) / median(optimized) }
 }
-console.log(JSON.stringify({ platform: platform(), arch: arch(), cpu: cpus()[0].model, node: process.version,
+console.log(JSON.stringify({ platform: platform(), arch: arch(), cpu: cpus()[0].model.trim(), node: process.version,
   files, saves, steps, repeats, seed, buildMs, results }, null, 2))

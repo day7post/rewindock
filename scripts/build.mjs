@@ -20,7 +20,7 @@ async function bundle(entry, platform, format, extra = {}) {
 }
 const script = await bundle('web/app.js','browser','iife')
 if (/<\/script/i.test(script)) throw Error('Inline script terminator')
-const raw = await read('web/style.css') + '\n' + await read('web/responsive.css')
+const raw = (await Promise.all(['style','responsive','theme'].map(name => read('web/' + name + '.css')))).join('\n')
 const style = (await transform(raw, { loader:'css', minify:true, target:'chrome110', charset:'utf8' })).code.trim()
 const csp = "default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; img-src data:; script-src " +
   hash(script) + '; style-src ' + hash(style) + ';'

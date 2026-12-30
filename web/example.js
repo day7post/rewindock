@@ -67,16 +67,17 @@ export function example() {
       files.push(make(folder + id, content))
     }
     const times = new Set()
-    for (let n = 0; n < 28 + (i % 6) * 6; n++) {
-      const center = [0.07, 0.24, 0.29, 0.46, 0.61, 0.67, 0.85, 0.93][Math.floor(rand() * 8)]
-      const time = center + (rand() + rand() + rand() - 1.5) * 0.13
+    for (let n = 0; n < 16 + (i % 7) * 4; n++) {
+      const center = [0.06, 0.18, 0.22, 0.32, 0.49, 0.52, 0.65, 0.66, 0.84, 0.94][Math.floor(rand() * 10)]
+      const time = center + (rand() + rand() + rand() - 1.5) * 0.09
       if (time > 0 && time < 1 && Math.abs(time - .718) > .007) times.add(start + Math.floor(time * (end - start)))
     }
     if (!i) { times.add(start); times.add(cutoff); times.add(end) }
     for (const time of [...times].sort((a,b) => a-b)) {
       const text = time <= cutoff ? after : before ?? after
       const earlier = time < cutoff - 5400000 && before !== null
-      save(time, earlier ? before : text)
+      const inProgress = !i && !earlier && time < cutoff
+      save(time, earlier ? before : inProgress ? text.replace(', note.body, ...note.tags', ', note.body').replace('if (!term) return recent(notes)', 'if (!term) return notes') : text)
     }
     files.push(make(folder + 'entries.json', JSON.stringify({ version: 1, resource: 'file://' + root + path, entries })))
   })

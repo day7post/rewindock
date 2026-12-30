@@ -103,9 +103,22 @@ export class Timeline {
 // The selected version can be explicitly pinned to an earlier available save.
 // A pin outside the current cutoff is ignored and never exports a future save.
 export function pick(row, pin) {
-  const index = Number.isInteger(pin) && pin >= 0 && pin <= row.index ? pin : row.index
+  const pinned = Number.isInteger(pin) && pin >= 0 && pin <= row.index
+  const index = pinned ? pin : row.index
   const status = state(row, index)
-  return { name: row.name, index, pinned: index !== row.index, status, entry: row.entries[index], sensitive: row.sensitive }
+  return { name: row.name, index, pinned, status, entry: row.entries[index], sensitive: row.sensitive }
+}
+
+// Re-read the cursor at the instant of export. The list view may still be
+// waiting for a debounced paint while the user is dragging the playhead.
+export function selection(tl, names, pins) {
+  const items = []
+  for (const row of tl.rows) {
+    if (!names.has(row.name)) continue
+    const item = pick(row, pins.get(row.name))
+    if (item.status === 'ready') items.push(item)
+  }
+  return items
 }
 
 export function equalBytes(a, b) {

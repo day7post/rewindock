@@ -4,6 +4,8 @@ import { readFile, stat } from 'node:fs/promises'
 import { historyFiles, workspaceFiles, saveNew } from './disk.js'
 import { LIMIT, portable } from './history.js'
 
+const label = (en,zh) => vscode.env.language.startsWith('zh') ? zh : en
+
 async function defaultHistory(storage) {
   const user = dirname(dirname(storage.fsPath))
   const choices = [join(user, 'History')]
@@ -41,9 +43,10 @@ export function activate(context) {
     }
 
     async function dispatch({ action, data }) {
+      if (action === 'release') { expose([],data ? 'workspace' : 'history'); return }
       if (action === 'initial' || action === 'open') {
         const auto = action === 'initial' && await defaultHistory(context.globalStorageUri)
-        const dir = auto || await choose('Select the editor’s User/History folder')
+        const dir = auto || await choose(label('Select the editor’s User/History folder','选择编辑器的 User/History 目录'))
         if (!dir) return
         const files = expose(await historyFiles(dir), 'history')
         return { files, suggested: suggested?.scheme === 'file' ? suggested.fsPath : '' }
@@ -56,13 +59,13 @@ export function activate(context) {
       }
       if (action === 'compare') {
         if (!Array.isArray(data) || data.length > LIMIT.entries || !data.every(portable)) throw Error('invalid')
-        const dir = await choose('Select the current project folder for comparison')
+        const dir = await choose(label('Select the current project folder for comparison','选择要对比的现有项目目录'))
         if (!dir) return
         return { files: expose(await workspaceFiles(dir, data), 'workspace'), name: basename(dir) }
       }
       if (action === 'save') {
         if (!(data instanceof ArrayBuffer) || data.byteLength > LIMIT.archive + 1024 ** 3) throw Error('invalid')
-        const dest = await vscode.window.showSaveDialog({ title: 'Save as a new ZIP', filters: { ZIP: ['zip'] } })
+        const dest = await vscode.window.showSaveDialog({ title: label('Save as a new ZIP','另存为新的 ZIP'), filters: { ZIP: ['zip'] } })
         if (!dest) return false
         if (dest.scheme !== 'file') throw Error('directory')
         await saveNew(dest.fsPath, new Uint8Array(data))

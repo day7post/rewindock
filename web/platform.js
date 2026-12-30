@@ -17,35 +17,40 @@ function request(action, data) {
   })
 }
 
+export function release(workspaceOnly = false) {
+  if (host) return request('release',workspaceOnly)
+}
+
 function descriptor(file, path) {
   return { path, size: file.size, modified: file.lastModified,
     read: async () => new Uint8Array(await file.arrayBuffer()) }
 }
 
-export async function choose(action, names) {
+export async function choose(action, names, accept) {
   if (embedded) {
     const result = await request(action, names)
     if (result) result.files = result.files.map(f => ({
       ...f, read: async () => new Uint8Array(await request('read', f.ref))
     }))
-    return result
+    if (result) return accept(result)
+    return
   }
   const input = document.getElementById(action === 'compare' ? 'workspaceInput' : 'historyInput')
-  return new Promise(resolve => {
+  // Some picker integrations send cancel before committing a directory.
+  // Commit only a nonempty change event. Cancellation has no state to roll back.
+  input.value = ''
+  input.onchange = () => {
+    const selected = [...input.files]
     input.value = ''
-    input.oncancel = () => resolve(null)
-    input.onchange = () => {
-      const selected = [...input.files]
-      input.value = ''
-      if (!selected.length) return resolve(null)
-      const files = selected.map(file => {
-        const rel = file.webkitRelativePath || file.name
-        return descriptor(file, rel.slice(rel.indexOf('/') + 1))
-      })
-      resolve({ files, name: selected[0].webkitRelativePath.split('/')[0] })
-    }
-    input.click()
-  })
+    if (!selected.length) return
+    input.onchange = null
+    const files = selected.map(file => {
+      const rel = file.webkitRelativePath || file.name
+      return descriptor(file, rel.slice(rel.indexOf('/') + 1))
+    })
+    accept({ files, name: selected[0].webkitRelativePath.split('/')[0] })
+  }
+  input.click()
 }
 
 export async function dropDirectory(dir) {

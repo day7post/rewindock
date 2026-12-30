@@ -1,12 +1,15 @@
 import { el, node, icon, nameControl, toast, human } from './view.js'
 import { stamp } from './plot.js'
-import { t, zh } from './lang.js'
+import { t } from './lang.js'
+import { findSaves } from '../src/search.js'
 import { embedded, choose, save } from './platform.js'
 import { receipt, parseInstant } from '../src/timeline.js'
 import { validate, archive } from '../src/archive.js'
 
 const modal = el('modal'), body = el('modalBody'), foot = el('modalFoot')
+let scan
 export function close() {
+  scan?.abort()
   modal.close()
   body.replaceChildren()
   foot.replaceChildren()
@@ -19,6 +22,7 @@ modal.onclick = event => {
   if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close()
 }
 export function dialog(title, items, actions = [], busy = false) {
+  scan?.abort()
   el('modalTitle').textContent = title
   body.replaceChildren(...items)
   foot.replaceChildren(...actions)
@@ -67,10 +71,7 @@ export async function copyText(text) {
 }
 
 export function openHistory(load) {
-  const pick = async () => {
-    const data = await choose('open')
-    if (data) await load(data)
-  }
+  const pick = () => choose('open',undefined,safe(load))
   if (embedded) return pick()
   const paths = node('div','paths')
   for (const [label,path] of [
@@ -128,13 +129,64 @@ export function warnings(info, openFragments) {
     info.fragments.length ? [button('accent',t('fragments'),openFragments)] : [])
 }
 export function compareDialog(name, attached, change) {
-  const pick = async () => {
-    const selected = await change(true)
-    if (selected) close()
-  }
-  const actions = [button('accent', t('chooseCompare'),pick)]
-  if (attached) actions.unshift(button('plain',t('detach'),() => { close(); change(false) }))
+  const actions = [button('accent', t('chooseCompare'),()=>change(true))]
+  if (attached) actions.unshift(button('plain',t('detach'),() => change(false)))
   dialog(t('compare'),[node('p','',t('noWorkspace', name))],actions)
+}
+
+export function searchDialog(session, jump) {
+  const input = node('input'), check = node('input'), progress = node('progress')
+  const result = node('div','chooseList'), status = node('span','small')
+  input.placeholder = t('literal')
+  input.autocomplete = 'off'
+  input.spellcheck = false
+  input.maxLength = 1024
+  nameControl(input,t('literal'))
+  check.type = 'checkbox'
+  const start = button('accent',t('findGo'), async () => {
+    if (start.disabled) return
+    if (scan && !scan.signal.aborted) { scan.abort(); idle(); return }
+    scan = new AbortController()
+    const { signal } = scan
+    start.textContent = t('stop')
+    input.disabled = check.disabled = true
+    status.textContent = ''
+    progress.hidden = false
+    result.hidden = true
+    result.replaceChildren()
+    const report = await findSaves(session.tl.rows,input.value,{
+      includePrivate: check.checked, signal,
+      progress(n,total) { progress.max = total; progress.value = n }
+    })
+    if (signal.aborted) return
+    scan = undefined
+    idle()
+    const { hits, checked, skipped, limited } = report
+    status.textContent = t('found',hits.length,checked,skipped) + (limited ? ' · '+t('searchLimit') : '')
+    result.hidden = !hits.length
+    for (const hit of hits) {
+      const b = button('chooseItem',node('span','pathLabel',hit.name),() => { close(); jump(hit) })
+      b.append(node('small','push',stamp(hit.at)+' · '+t('lineN',hit.line)))
+      result.append(b)
+    }
+  })
+  function idle() {
+    input.disabled = check.disabled = false
+    progress.hidden = true
+    start.textContent = t('findGo')
+    start.disabled = !input.value || (session.fragments && !check.checked)
+  }
+  input.oninput = check.onchange = () => {
+    idle()
+    result.hidden = true
+    status.textContent = ''
+  }
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) start.click() }
+  result.hidden = true
+  idle()
+  dialog(t('findSaves'),[node('p','',t('searchHint')),input,node('label','check',check,t('searchPrivate')),progress,status,result],
+    [button('',t('dismiss'),close),start])
+  input.focus()
 }
 
 export function setTime(at, update) {
@@ -173,11 +225,18 @@ export function confirmExport(session, selected) {
   const root = tl.dir.split('/').at(-2)
   const base = (/^[\p{L}\p{N}._ -]{1,80}$/u.test(root) ? root : 'rewindock') + '-' + new Date(tl.at).toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z'
   const list = node('div','summaryList')
-  for (const { name, entry, pinned } of selected.slice(0,250)) {
-    list.append(node('div','line',node('span','',name),node('small','push',
-      (pinned ? t('pin') + ' ' : '') + stamp(entry.at).slice(0,19))))
+  let offset = 0
+  const more = button('plain textLink',t('showMore'),append)
+  function append() {
+    more.remove()
+    for (const { name, entry, pinned } of selected.slice(offset,offset+150)) {
+      list.append(node('div','line',node('span','',name),node('small','push',
+        (pinned ? t('pin') + ' ' : '') + stamp(entry.at))))
+    }
+    offset += 150
+    if (offset < selected.length) list.append(more)
   }
-  if (selected.length > 250) list.append(node('strong','', '+ ' + t('filesN',selected.length-250)))
+  append()
   const actions = [], items = [
     node('strong','',t('count',selected.length,human(size)) + ' · ' + stamp(tl.at)),
     node('p','',t('reviewHint')),list

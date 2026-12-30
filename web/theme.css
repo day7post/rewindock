@@ -1,0 +1,65 @@
+/* The extension host injects its own body styles. Keep foreground, background
+   and padding in the same theme even when the editor theme changes mid-session. */
+:root body {
+  margin: 0; padding: 0; color: var(--ink); background: var(--desk);
+  font: inherit; font-variant-numeric: tabular-nums;
+}
+.product { color: var(--soft); padding-left: 20px; border-left: 1px solid var(--hair); font-weight: 520 }
+.codeRow.found { box-shadow: inset 3px 0 var(--blue); background: var(--sky) }
+#searchSaves { font-size: 13px; margin-right: 6px; gap: 5px }
+@media (max-width: 1024px) {
+  #searchSaves span { display: none }
+  #searchSaves { width: 28px; margin-right: 0 }
+}
+@media (max-width: 460px) {
+  #instant { display: grid; gap: 0 5px; grid-template-columns: max-content 1fr; text-align: left }
+  #date { grid-area: 1/1; font-size: 11px; color: var(--soft) }
+  #clock { grid-area: 2/1; font-size: 13px }
+  #instant .icon { grid-area: 1/2/3; display: block }
+}
+.privacy { border: 0; padding: 0 10px 0 0 }
+.foot { flex-wrap: wrap }
+.foot span:first-child { min-width: 0; flex: 1 }
+#resetPins { flex: none }
+.night {
+  --desk: #101721; --ink: #e3ecfc; --paper: #182231; --soft: #aec1d8; --hair: #303f54;
+  --blue: #8abbff; --sky: #213e65; --green: #77e1c3; --amber: #f5c179; --red: #ff9ca8;
+  color-scheme: dark;
+}
+.night :is(.panel,button,dialog,.chooseList) { border-color: var(--hair) }
+.night :is(dialog,#code,.filter,#modalBody > input) { color: var(--ink); background: var(--paper) }
+.night #modalBody > input { border-color: #495974 }
+.night button:hover:not(:disabled), .night .file:hover, .night .revisions:hover { background: #283953 }
+.night .accent, .night .primary { color: white; background: #225fd6; border-color: #3073ed }
+.night .primary { background: #e3ecfc; color: #12223e; border-color: transparent }
+.night .primary:hover:not(:disabled) { background: #fff }
+.night .accent:hover:not(:disabled) { background: #164daf }
+.night :is(.search,.views,.listTools,#detail,#modalBody .paths,.notes) { background: #141e2e }
+.night .file.active, .night #wrap[aria-pressed=true], .night .demo { background: var(--sky) }
+.night .file.active .rowName, .night .demo { color: #b1d2ff }
+.night :is(.privacy,.privacy .icon) { color: #91dccc }
+.night :is(.nums,.lineEnd,input::placeholder,.tag.ready,#chooseRoot .icon,.file .icon,#instant .icon) { color: #a4bad4 }
+.night .nums { border-color: var(--hair) }
+.night .kw { color: #cfacff }
+.night .str { color: #72d4bc }
+.night .comment { color: #a5bcd4 }
+.night .tag { background: #2f4056; color: #c1d3e8 }
+.night .tag.ready { background: none }
+.night :is(.tag.changed,.warning,.notice,.fileIcon.env) { color: var(--amber); background: #49341f; border-color: #6a4b29 }
+.night :is(.tag.absent,.codeRow.ins) { background: #143e36; color: #afe5cc }
+.night .ins .nums { background: #195346; color: #a1ecd0 }
+.night :is(.tag.missing,.tag.tie,.tag.collision,.tag.unknown,.tag.large,.codeRow.del) { color:#ffc1c8; background:#4b2937 }
+.night .del .nums { background: #64303d; color:#ffb9bd }
+.night #drop { background: #13243cfa }
+.night #toast { color: var(--desk); background: var(--ink) }
+@media (max-width: 860px) { .product { display:none } }
+@media (max-width: 650px) {
+  #date { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }
+  .timelineHeader > .push { flex: none }
+  .timeInfo { overflow: hidden }
+  .timeInfo:focus-within { overflow: visible }
+  #instant { min-width: 0 }
+  .foot > span:first-child { flex-basis: 100% }
+  .summaryList .line { flex-wrap: wrap; gap: 0 8px }
+  .summaryList small { max-width: 100% }
+}

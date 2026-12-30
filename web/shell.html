@@ -14,8 +14,9 @@
 @@SYMBOLS@@
 <header class="top"><div class="frame line">
   <button id="home" class="brand plain" type="button">@@LOGO@@<span>Rewindock</span></button>
-  <span class="privacy"><i data-icon="shield"></i><span data-t="privacy"></span></span>
+  <span class="product" data-t="product"></span>
   <div class="push line tools">
+    <span class="privacy"><i data-icon="shield"></i><span data-t="privacy"></span></span>
     <button class="plain" id="help"><i data-icon="question"></i><span data-t="help"></span></button>
     <button class="plain" id="lang" data-tip="language"></button>
     <button class="primary" id="open"><i data-icon="folderOpen"></i><span data-t="open"></span></button>
@@ -28,6 +29,7 @@
     <p data-t="welcomeHint"></p>
     <button class="primary" id="start"><i data-icon="folderOpen"></i><span data-t="open"></span></button>
     <button id="showDemo" data-t="demoOpen"></button>
+    <button id="resume" hidden data-t="folders"></button>
   </div>
   <div id="desk" hidden>
     <div class="line projectBar">
@@ -52,6 +54,7 @@
           <button class="plain" id="instant" data-tip="pointHint"><span id="date"></span><b id="clock"></b><i data-icon="calendar"></i></button>
         </div>
         <div class="push line">
+          <button id="searchSaves" class="compact plain textLink" data-tip="findSaves"><i data-icon="search"></i><span data-t="findSaves"></span></button>
           <span class="available" id="coverage"></span>
           <div class="line step">
             <button class="square" id="previous" data-tip="prev"><i data-icon="left"></i></button>
@@ -108,6 +111,7 @@
     </section>
     <div class="line foot">
       <span id="context"></span>
+      <button id="resetPins" class="plain textLink" hidden></button>
       <button id="clear" class="plain push"><i data-icon="close"></i><span data-t="clear"></span></button>
     </div>
   </div>
