@@ -108,7 +108,7 @@ test('partial index flushes expose only identifiable unlinked blobs without assi
 })
 
 test('known sensitive path components opt out, including a selected sensitive ancestor', async () => {
-  for (const frag of ['.env.local','.Env','id_rsa','.ssh/config','.aws/x','private.pem','.npmrc','Secrets.json','a.key']) {
+  for (const frag of ['.env.local','.Env','id_rsa','.ssh/config','.aws/x','private.pem','.npmrc','Secrets.json','a.key','.docker/config.json','.config/gcloud/application_default_credentials.json','.cargo/credentials.toml','.terraform.d/credentials.tfrc.json','prod.tfstate.backup','dev.tfvars','auth.json','．ｅｎｖ']) {
     for (const prefix of ['','a/','a/b/']) assert.equal(sensitive(prefix + frag), true)
   }
   for (const frag of ['id.ts','env.js','domain','a/b.txt','x/words.txt']) assert.equal(sensitive(frag), false)

@@ -24,7 +24,7 @@ export function portable(path) {
 }
 
 export function sensitive(path) {
-  return /(^|\/)(?:\.env(?:[.-].*)?|\.ssh|\.aws|\.gnupg|\.kube|\.npmrc|\.pypirc|\.netrc|\.git-credentials|id_(?:rsa|dsa|ed25519|ecdsa).*|credentials?(?:\..*)?|secrets?(?:\..*)?|.*\.(?:p12|pfx|pem|key|jks|kdbx|keystore))(?:\/|$)/i.test(path)
+  return /(^|\/)(?:\.env(?:[.-].*)?|\.ssh|\.aws|\.gnupg|\.kube|\.npmrc|\.pypirc|\.netrc|\.git-credentials|\.docker\/config\.json|\.config\/gcloud|\.cargo\/credentials(?:\.toml)?|\.terraform\.d|\.terraformrc|auth\.json|id_(?:rsa|dsa|ed25519|ecdsa).*|credentials?(?:\..*)?|secrets?(?:\..*)?|.*\.(?:p12|pfx|pem|key|jks|kdbx|keystore|tfstate(?:\.backup)?|tfvars|tfplan))(?:\/|$)/i.test(path.normalize('NFKC'))
 }
 
 export function resource(uri) {

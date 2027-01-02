@@ -95,7 +95,7 @@ test('literal search reports only latest matching paths with exact one-based lin
 })
 
 test('sensitive, tied, large, binary, unreadable and cancelled search inputs do not leak through results', async () => {
-  const payload = ['.env', 'prod.pem', 'secrets.json', 'id_rsa', '.ssh/config']
+  const payload = ['.env', 'prod.pem', 'secrets.json', 'id_rsa', '.ssh/config', '.docker/config.json', '.cargo/credentials.toml', 'prod.tfstate.backup', '．ｅｎｖ.local']
   const files = payload.flatMap((name,i) => bucket(String(i),'file:///x/'+name,[[10,'secret']]))
   let reads=0
   for (const f of files) if (!f.path.endsWith('entries.json')) {
