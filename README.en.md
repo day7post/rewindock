@@ -2,7 +2,7 @@
 
 **Recover a folder from VS Code Local History.** Choose a time before a bad reset, inspect individual saves and export a new ZIP. Works offline even if the extension was never installed on the affected machine.
 
-[Download the standalone HTML](https://github.com/day7post/rewindock/releases/latest/download/Rewindock.html) · [VS Code extension](https://github.com/day7post/rewindock/releases/download/v1.0.0/rewindock-1.0.0.vsix) · [Node CLI](https://github.com/day7post/rewindock/releases/latest/download/rewindock.mjs) · [简体中文](README.md)
+[Live Demo](https://day7post.github.io/rewindock/) · [Download the standalone HTML](https://github.com/day7post/rewindock/releases/latest/download/Rewindock.html) · [VS Code extension](https://github.com/day7post/rewindock/releases/download/v1.0.0/rewindock-1.0.0.vsix) · [Node CLI](https://github.com/day7post/rewindock/releases/latest/download/rewindock.mjs) · [简体中文](README.md)
 
 ![Rewindock showing a per-file restore point and the changes to a TypeScript file in the built-in sample project.](docs/workspace-en.png)
 

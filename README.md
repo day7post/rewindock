@@ -2,7 +2,7 @@
 
 **从 VS Code 本地历史找回一整个目录。** 选定丢失修改前的时间，逐文件核对差异，把需要的版本一起导出为新 ZIP。无需账号、服务器或事先安装扩展。
 
-[下载离线单文件](https://github.com/day7post/rewindock/releases/latest/download/Rewindock.html) · [下载 VS Code 扩展](https://github.com/day7post/rewindock/releases/download/v1.0.0/rewindock-1.0.0.vsix) · [命令行版](https://github.com/day7post/rewindock/releases/latest/download/rewindock.mjs) · [English](README.en.md)
+[在线演示](https://day7post.github.io/rewindock/) · [下载离线单文件](https://github.com/day7post/rewindock/releases/latest/download/Rewindock.html) · [下载 VS Code 扩展](https://github.com/day7post/rewindock/releases/download/v1.0.0/rewindock-1.0.0.vsix) · [命令行版](https://github.com/day7post/rewindock/releases/latest/download/rewindock.mjs) · [English](README.en.md)
 
 ![回档示例项目。蓝色时间线选中 13 时 18 分，左侧是不同文件的恢复状态，右侧显示找回的 TypeScript 搜索代码。](docs/workspace-zh.png)
 
